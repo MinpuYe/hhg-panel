@@ -49,6 +49,23 @@ body::before{
   -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);
 }
 main,header,footer{position:relative;z-index:1}
+
+/* ---------- 首位示意动画 ---------- */
+.cine{position:relative;height:clamp(210px,27vh,330px);margin:0 0 18px;
+  border:1px solid #1d3b47;border-radius:16px;overflow:hidden;
+  background:radial-gradient(125% 150% at 24% 6%,#0e2c37 0%,#091722 48%,#070f19 100%);
+  box-shadow:0 18px 44px #00000059,inset 0 0 0 1px #ffffff0a}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cine::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#060b1399 0%,transparent 15%,transparent 84%,#060b1366 100%)}
+.cine-cap{position:absolute;left:20px;bottom:12px;z-index:2;
+  font:11.5px/1.6 var(--sans);letter-spacing:.04em;color:#6d8ba4}
+.cine-cap i{font-family:var(--serif);font-style:italic;color:#9fe9c6;letter-spacing:0;margin-right:2px}
+.cine-cap b{color:#b9cfdd;font-weight:600}
+@media(max-width:640px){
+  .cine{height:172px;border-radius:13px;margin-bottom:14px}
+  .cine-cap{left:13px;bottom:9px;font-size:9.5px;letter-spacing:0}
+}
 /* ---------- 左侧导航 ---------- */
 .side-nav{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:60;overflow-y:auto;
   padding:22px 13px 18px;background:linear-gradient(180deg,#0b1523f7,#08111cf7);
@@ -453,6 +470,10 @@ footer .rule{display:block;color:#7f95a9}
 </nav>
 
 <header>
+  <section class="cine" aria-label="示意动画：光电子波包在无序散射环境中传播">
+    <canvas id="cine-cv"></canvas>
+    <div class="cine-cap"><i>&#968;(x,t)</i> 光电子波包穿过无序散射体 &middot; 每次近邻碰撞产生一次<b>弹性散射</b>，相位随之丢失</div>
+  </section>
   <div class="credit">
     <span class="credit-label">复现人</span>
     <span class="credit-name">MinpuYe</span>
@@ -1686,7 +1707,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-01 20:15 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-01 23:39 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -2020,4 +2041,274 @@ function tick(){
 window.addEventListener('scroll', tick, {passive:true});
 window.addEventListener('resize', tick);
 tick();
-</script></body></html>
+</script>
+<script>
+/* 首位示意动画：高斯波包在无序散射体间传播，碰撞产生散射环并使相位退相干 */
+(function () {
+  var cv = document.getElementById('cine-cv');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, baseY = 0, dpr = 1;
+  var scatter = [], ripples = [];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var running = false, raf = 0, started = 0, last = 0, hits = 0;
+  var PERIOD = 17000;            /* 一次完整穿越的时长 */
+  var LAM = 30;                  /* 载波波长(px)，resize 时按宽度重算 */
+
+  function rnd(seed) {
+    var s = seed % 2147483647; if (s <= 0) s += 2147483646;
+    return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function build() {
+    var R = rnd(20260521);
+    scatter = []; ripples = []; hits = 0;
+    var n = Math.max(16, Math.round(W / 46));
+    for (var i = 0; i < n; i++) {
+      scatter.push({
+        x: W * (0.02 + 0.96 * R()),
+        y: H * (0.16 + 0.66 * R()),
+        r: 0.8 + 1.7 * R(),
+        tw: R() * 6.283,
+        hit: false
+      });
+    }
+    scatter.sort(function (a, b) { return a.x - b.x; });
+    LAM = Math.max(20, Math.min(42, W * 0.021));
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    W = r.width; H = r.height; baseY = H * 0.50;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function env(x, x0, sigma) {
+    var d = (x - x0) / sigma;
+    return Math.exp(-0.5 * d * d);
+  }
+
+  /* 波包曲线：主载波 + 随碰撞次数增长的失谐分量（退相干） */
+  function waveY(x, x0, sigma, amp, phase, deco) {
+    var e = env(x, x0, sigma);
+    var k = 6.283185 / LAM;
+    var y = Math.cos(k * (x - x0) - phase)
+          + deco * 0.42 * Math.cos(k * 1.11 * (x - x0) - phase * 1.27);
+    return { y: baseY - amp * e * y, e: e };
+  }
+
+  function drawGuides(x0, sigma, amp) {
+    ctx.save();
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(126,190,222,0.16)';
+    for (var s = -1; s <= 1; s += 2) {
+      ctx.beginPath();
+      var on = false;
+      for (var x = 0; x <= W; x += 4) {
+        var e = env(x, x0, sigma);
+        if (e < 0.03) { on = false; continue; }
+        var y = baseY + s * amp * e;
+        if (!on) { ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 沿 x 由冷蓝过渡到薄荷绿 */
+  function colorAt(x, a) {
+    var f = Math.max(0, Math.min(1, x / (W || 1)));
+    var r, g, b;
+    if (f < 0.5) { var u = f / 0.5; r = 96 + (62 - 96) * u; g = 206 + (224 - 206) * u; b = 255 + (160 - 255) * u; }
+    else { var v = (f - 0.5) / 0.5; r = 62 + (143 - 62) * v; g = 224 + (240 - 224) * v; b = 160 + (198 - 160) * v; }
+    return 'rgba(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ',' + a.toFixed(3) + ')';
+  }
+
+  /* 只画包络内的部分：远离波包处不画，避免出现一条贯穿全宽的平线 */
+  function drawPacket(x0, sigma, amp, phase, deco, alpha, glow) {
+    var pts = [], x, p;
+    for (x = 0; x <= W; x += 6) {
+      p = waveY(x, x0, sigma, amp, phase, deco);
+      pts.push({ x: x, y: p.y, e: p.e });
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (glow) {
+      ctx.beginPath();
+      var on = false;
+      for (var i = 0; i < pts.length; i++) {
+        if (pts[i].e > 0.035) {
+          if (!on) { ctx.moveTo(pts[i].x, pts[i].y); on = true; } else ctx.lineTo(pts[i].x, pts[i].y);
+        } else { on = false; }
+      }
+      ctx.strokeStyle = 'rgba(62,224,160,' + (alpha * 0.5).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(62,224,160,0.6)';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    for (var j = 1; j < pts.length; j++) {
+      var e = Math.max(pts[j - 1].e, pts[j].e);
+      var a = alpha * Math.min(1, e * 3.6);
+      if (a < 0.012) continue;
+      ctx.beginPath();
+      ctx.moveTo(pts[j - 1].x, pts[j - 1].y);
+      ctx.lineTo(pts[j].x, pts[j].y);
+      ctx.strokeStyle = colorAt(pts[j].x, a);
+      ctx.lineWidth = glow ? 1.9 : 1.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawField(time) {
+    ctx.save();
+    ctx.beginPath();
+    var k = 6.283185 / (W * 0.52);
+    for (var x = 0; x <= W; x += 3) {
+      var y = baseY - H * 0.30 * Math.sin(k * x + time * 0.00055);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(240,176,85,0.10)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawScatter(time) {
+    for (var i = 0; i < scatter.length; i++) {
+      var s = scatter[i];
+      var tw = 0.5 + 0.5 * Math.sin(time * 0.0011 + s.tw);
+      var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 7);
+      g.addColorStop(0, 'rgba(126,190,222,' + (0.30 * tw).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(126,190,222,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 7, 0, 6.283185); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283185);
+      ctx.fillStyle = 'rgba(198,230,244,' + (0.42 + 0.30 * tw).toFixed(3) + ')';
+      ctx.fill();
+    }
+  }
+
+  function drawRipples(dt) {
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var rp = ripples[i];
+      rp.t += dt / 1000;
+      var a = 1 - rp.t / 2.3;
+      if (a <= 0) { ripples.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.t * 52, 0, 6.283185);
+      ctx.strokeStyle = 'rgba(143,240,198,' + (0.30 * a).toFixed(3) + ')';
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.t * 52 * 0.62, 0, 6.283185);
+      ctx.strokeStyle = 'rgba(126,190,222,' + (0.16 * a).toFixed(3) + ')';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function frame(ts) {
+    if (!running) return;
+    if (!started) { started = ts; last = ts; }
+    var dt = Math.min(64, ts - last); last = ts;
+    var time = ts - started;
+
+    ctx.clearRect(0, 0, W, H);
+
+    drawField(ts);
+
+    var prog = (time % PERIOD) / PERIOD;
+    if (prog < 0.02 && hits > 0) {          /* 新的一趟，退相干归零 */
+      hits = 0;
+      for (var i = 0; i < scatter.length; i++) scatter[i].hit = false;
+    }
+    var x0 = -W * 0.22 + prog * 1.44 * W;
+    var sigma = W * 0.078;
+    var amp = H * 0.205 * (1 - Math.min(0.34, hits * 0.055));
+    var deco = Math.min(1, hits * 0.22);
+    var phase = time * 0.0016;
+
+    for (var s = 0; s < scatter.length; s++) {
+      var sc = scatter[s];
+      if (!sc.hit && x0 > sc.x) {
+        sc.hit = true;
+        if (Math.abs(sc.y - baseY) < H * 0.44) {
+          ripples.push({ x: sc.x, y: sc.y, t: 0 });
+          hits++;
+        }
+      }
+    }
+
+    drawScatter(ts);
+
+    drawPacket(x0 - W * 0.115, sigma, amp * 0.55, phase - 0.5, deco, 0.06, false);
+    drawPacket(x0 - W * 0.058, sigma, amp * 0.78, phase - 0.26, deco, 0.13, false);
+    drawGuides(x0, sigma, amp);
+    drawPacket(x0, sigma, amp, phase, deco, 0.92, true);
+
+    /* 波包中心的亮点 */
+    var head = waveY(x0, x0, sigma, amp, phase, deco).y;
+    var hg = ctx.createRadialGradient(x0, head, 0, x0, head, 26);
+    hg.addColorStop(0, 'rgba(190,255,226,0.5)');
+    hg.addColorStop(1, 'rgba(62,224,160,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(x0, head, 26, 0, 6.283185); ctx.fill();
+
+    drawRipples(dt);
+
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    if (!started) started = performance.now();
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  resize();
+  window.addEventListener('resize', function () { resize(); });
+
+  if (reduce) {
+    /* 减少动态效果：只画一帧静态画面 */
+    var ts = 0, x0 = W * 0.52, sigma = W * 0.078, amp = H * 0.205;
+    drawField(0); drawScatter(0); drawPacket(x0 - W * 0.058, sigma, amp * 0.78, -0.26, 0, 0.13, false);
+    drawGuides(x0, sigma, amp); drawPacket(x0, sigma, amp, 0, 0, 0.92, true);
+  } else if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) start(); else stop();
+      });
+    }, { threshold: 0.05 }).observe(cv);
+  } else {
+    start();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+    else if (!reduce) {
+      var r = cv.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) start();
+    }
+  });
+})();
+</script>
+
+</body></html>
