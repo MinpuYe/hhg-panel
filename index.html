@@ -1716,7 +1716,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:16 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:19 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -2089,7 +2089,7 @@ tick();
   var scatter = [], ripples = [];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var running = false, raf = 0, started = 0, last = 0, hits = 0;
-  var PERIOD = 17000;            /* 一次完整穿越的时长 */
+  var PERIOD = 23000;            /* 一次完整穿越的时长 */
   var LAM = 30;                  /* 载波波长(px)，resize 时按宽度重算 */
 
   function rnd(seed) {
@@ -2111,7 +2111,7 @@ tick();
       });
     }
     scatter.sort(function (a, b) { return a.x - b.x; });
-    LAM = Math.max(20, Math.min(42, W * 0.021));
+    LAM = Math.max(46, Math.min(78, W * 0.048));
   }
 
   function resize() {
@@ -2135,7 +2135,7 @@ tick();
     var e = env(x, x0, sigma);
     var k = 6.283185 / LAM;
     var y = Math.cos(k * (x - x0) - phase)
-          + deco * 0.30 * Math.cos(k * 1.11 * (x - x0) - phase * 1.27);
+          + deco * 0.18 * Math.cos(k * 1.11 * (x - x0) - phase * 1.27);
     return { y: baseY - amp * e * y, e: e };
   }
 
@@ -2253,10 +2253,10 @@ tick();
       rp.t += dt / 1000;
       var a = 1 - rp.t / 2.3;
       if (a <= 0) { ripples.splice(i, 1); continue; }
-      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.t * 52, 0, 6.283185);
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.t * 40, 0, 6.283185);
       ctx.strokeStyle = 'rgba(143,240,198,' + (0.30 * a).toFixed(3) + ')';
       ctx.stroke();
-      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.t * 52 * 0.62, 0, 6.283185);
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.t * 40 * 0.62, 0, 6.283185);
       ctx.strokeStyle = 'rgba(126,190,222,' + (0.16 * a).toFixed(3) + ')';
       ctx.stroke();
     }
@@ -2286,7 +2286,7 @@ tick();
     var sigma = W * 0.078;
     var amp = H * 0.205 * (1 - Math.min(0.34, hits * 0.055));
     var deco = Math.min(1, hits * 0.22);
-    var phase = time * 0.00055;
+    var phase = time * 0.00038;
 
     for (var s = 0; s < scatter.length; s++) {
       var sc = scatter[s];
