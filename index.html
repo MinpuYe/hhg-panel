@@ -1716,7 +1716,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:22 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:27 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -2200,17 +2200,8 @@ tick();
   }
 
   function drawField(time) {
-    ctx.save();
-    ctx.beginPath();
-    var k = 6.283185 / (W * 0.52);
-    for (var x = 0; x <= W; x += 3) {
-      var y = baseY - H * 0.30 * Math.sin(k * x + time * 0.00055);
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = 'rgba(240,176,85,0.10)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.restore();
+    /* 已停用：整幅激光场曲线在小尺寸下会被读成一道划痕，留着接口便于回滚 */
+    return;
   }
 
   /* 散射体光晕用一次画好的贴图铺，省掉每帧几十个径向渐变 */
@@ -2235,12 +2226,12 @@ tick();
     var R = halo.R;
     for (var i = 0; i < scatter.length; i++) {
       var s = scatter[i];
-      var tw = 0.5 + 0.5 * Math.sin(time * 0.0009 + s.tw);
-      ctx.globalAlpha = 0.45 + 0.45 * tw;
+      var tw = 0.5 + 0.5 * Math.sin(time * 0.00035 + s.tw);
+      ctx.globalAlpha = 0.66 + 0.20 * tw;
       ctx.drawImage(halo, s.x - R, s.y - R, R * 2, R * 2);
       ctx.globalAlpha = 1;
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283185);
-      ctx.fillStyle = 'rgba(202,232,246,' + (0.40 + 0.32 * tw).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(202,232,246,' + (0.48 + 0.16 * tw).toFixed(3) + ')';
       ctx.fill();
     }
   }
@@ -2275,8 +2266,6 @@ tick();
 
     ctx.clearRect(0, 0, W, H);
 
-    drawField(ts);
-
     var prog = (time % PERIOD) / PERIOD;
     if (prog < 0.02 && hits > 0) {          /* 新的一趟，退相干归零 */
       hits = 0;
@@ -2301,8 +2290,6 @@ tick();
 
     drawScatter(ts);
 
-    drawPacket(x0 - W * 0.115, sigma, amp * 0.55, phase - 0.5, deco, 0.06, false);
-    drawPacket(x0 - W * 0.058, sigma, amp * 0.78, phase - 0.26, deco, 0.13, false);
     drawGuides(x0, sigma, amp);
     drawPacket(x0, sigma, amp, phase, deco, 0.92, true);
 
@@ -2339,11 +2326,9 @@ tick();
   function drawOnce() {
     if (W < 40 || H < 40) return;
     ctx.clearRect(0, 0, W, H);
-    drawField(performance.now ? performance.now() : 0);
     drawScatter(0);
     var sx = W * 0.52, sg = W * 0.078, am = H * 0.205;
     drawGuides(sx, sg, am);
-    drawPacket(sx - W * 0.058, sg, am * 0.78, -0.26, 0, 0.13, false);
     drawPacket(sx, sg, am, 0, 0, 0.92, true);
     var hy = waveY(sx, sx, sg, am, 0, 0).y;
     var hgd = ctx.createRadialGradient(sx, hy, 0, sx, hy, 26);
