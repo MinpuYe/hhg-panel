@@ -1716,7 +1716,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:08 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:16 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -2116,6 +2116,7 @@ tick();
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
+    halo = null;
     var r = cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
     W = r.width; H = r.height; baseY = H * 0.50;
@@ -2134,7 +2135,7 @@ tick();
     var e = env(x, x0, sigma);
     var k = 6.283185 / LAM;
     var y = Math.cos(k * (x - x0) - phase)
-          + deco * 0.42 * Math.cos(k * 1.11 * (x - x0) - phase * 1.27);
+          + deco * 0.30 * Math.cos(k * 1.11 * (x - x0) - phase * 1.27);
     return { y: baseY - amp * e * y, e: e };
   }
 
@@ -2157,51 +2158,42 @@ tick();
     ctx.restore();
   }
 
-  /* 沿 x 由冷蓝过渡到薄荷绿 */
-  function colorAt(x, a) {
-    var f = Math.max(0, Math.min(1, x / (W || 1)));
-    var r, g, b;
-    if (f < 0.5) { var u = f / 0.5; r = 96 + (62 - 96) * u; g = 206 + (224 - 206) * u; b = 255 + (160 - 255) * u; }
-    else { var v = (f - 0.5) / 0.5; r = 62 + (143 - 62) * v; g = 224 + (240 - 224) * v; b = 160 + (198 - 160) * v; }
-    return 'rgba(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ',' + a.toFixed(3) + ')';
+  /* 一条连续路径 + 沿 x 的渐变：整段一次描边，避免逐段重描带来的高频闪动 */
+  function packetGradient(x0, sigma, alpha) {
+    var g = ctx.createLinearGradient(x0 - sigma * 3.0, 0, x0 + sigma * 3.0, 0);
+    function stop(p, c, a) { g.addColorStop(p, 'rgba(' + c + ',' + (a * alpha).toFixed(3) + ')'); }
+    stop(0.00, '96,206,255', 0);
+    stop(0.09, '96,206,255', 0.26);
+    stop(0.27, '74,214,190', 0.86);
+    stop(0.50, '62,224,160', 1.00);
+    stop(0.73, '104,231,186', 0.86);
+    stop(0.91, '143,240,198', 0.26);
+    stop(1.00, '143,240,198', 0);
+    return g;
   }
 
-  /* 只画包络内的部分：远离波包处不画，避免出现一条贯穿全宽的平线 */
   function drawPacket(x0, sigma, amp, phase, deco, alpha, glow) {
-    var pts = [], x, p;
-    for (x = 0; x <= W; x += 6) {
-      p = waveY(x, x0, sigma, amp, phase, deco);
-      pts.push({ x: x, y: p.y, e: p.e });
-    }
+    var xa = Math.max(-4, x0 - sigma * 3.1), xb = Math.min(W + 4, x0 + sigma * 3.1);
+    if (xb - xa < 8) return;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-
-    if (glow) {
-      ctx.beginPath();
-      var on = false;
-      for (var i = 0; i < pts.length; i++) {
-        if (pts[i].e > 0.035) {
-          if (!on) { ctx.moveTo(pts[i].x, pts[i].y); on = true; } else ctx.lineTo(pts[i].x, pts[i].y);
-        } else { on = false; }
-      }
-      ctx.strokeStyle = 'rgba(62,224,160,' + (alpha * 0.5).toFixed(3) + ')';
-      ctx.shadowColor = 'rgba(62,224,160,0.6)';
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
+    ctx.beginPath();
+    var first = true, p;
+    for (var x = xa; x <= xb; x += 2) {
+      p = waveY(x, x0, sigma, amp, phase, deco);
+      if (first) { ctx.moveTo(x, p.y); first = false; } else ctx.lineTo(x, p.y);
     }
-
-    for (var j = 1; j < pts.length; j++) {
-      var e = Math.max(pts[j - 1].e, pts[j].e);
-      var a = alpha * Math.min(1, e * 3.6);
-      if (a < 0.012) continue;
-      ctx.beginPath();
-      ctx.moveTo(pts[j - 1].x, pts[j - 1].y);
-      ctx.lineTo(pts[j].x, pts[j].y);
-      ctx.strokeStyle = colorAt(pts[j].x, a);
-      ctx.lineWidth = glow ? 1.9 : 1.2;
+    var g = packetGradient(x0, sigma, alpha);
+    if (glow) {
+      /* 用「宽而淡的多道描边」代替 shadowBlur：后者每帧都要做模糊卷积，最容易掉帧 */
+      ctx.strokeStyle = g;
+      ctx.globalAlpha = 0.16; ctx.lineWidth = 7.5; ctx.stroke();
+      ctx.globalAlpha = 0.28; ctx.lineWidth = 4.0; ctx.stroke();
+      ctx.globalAlpha = 1.0;  ctx.lineWidth = 1.8; ctx.stroke();
+    } else {
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
     ctx.restore();
@@ -2221,17 +2213,34 @@ tick();
     ctx.restore();
   }
 
+  /* 散射体光晕用一次画好的贴图铺，省掉每帧几十个径向渐变 */
+  var halo = null;
+  function buildHalo() {
+    var R = 16;
+    halo = document.createElement('canvas');
+    halo.width = halo.height = Math.round(R * 2 * dpr);
+    var h = halo.getContext('2d');
+    h.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var g = h.createRadialGradient(R, R, 0, R, R, R);
+    g.addColorStop(0, 'rgba(150,205,232,0.55)');
+    g.addColorStop(0.45, 'rgba(126,190,222,0.16)');
+    g.addColorStop(1, 'rgba(126,190,222,0)');
+    h.fillStyle = g;
+    h.beginPath(); h.arc(R, R, R, 0, 6.283185); h.fill();
+    halo.R = R;
+  }
+
   function drawScatter(time) {
+    if (!halo) buildHalo();
+    var R = halo.R;
     for (var i = 0; i < scatter.length; i++) {
       var s = scatter[i];
-      var tw = 0.5 + 0.5 * Math.sin(time * 0.0011 + s.tw);
-      var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 7);
-      g.addColorStop(0, 'rgba(126,190,222,' + (0.30 * tw).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(126,190,222,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 7, 0, 6.283185); ctx.fill();
+      var tw = 0.5 + 0.5 * Math.sin(time * 0.0009 + s.tw);
+      ctx.globalAlpha = 0.45 + 0.45 * tw;
+      ctx.drawImage(halo, s.x - R, s.y - R, R * 2, R * 2);
+      ctx.globalAlpha = 1;
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283185);
-      ctx.fillStyle = 'rgba(198,230,244,' + (0.42 + 0.30 * tw).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(202,232,246,' + (0.40 + 0.32 * tw).toFixed(3) + ')';
       ctx.fill();
     }
   }
@@ -2277,7 +2286,7 @@ tick();
     var sigma = W * 0.078;
     var amp = H * 0.205 * (1 - Math.min(0.34, hits * 0.055));
     var deco = Math.min(1, hits * 0.22);
-    var phase = time * 0.0016;
+    var phase = time * 0.00055;
 
     for (var s = 0; s < scatter.length; s++) {
       var sc = scatter[s];
@@ -2313,7 +2322,7 @@ tick();
   function start() {
     if (running) return;
     running = true;
-    if (!started) started = performance.now();
+    if (!started) started = performance.now() - PERIOD * 0.51;  /* 从静态帧那个位置接着走，避免开场跳一下 */
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
