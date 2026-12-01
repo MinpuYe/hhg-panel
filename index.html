@@ -1716,7 +1716,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:19 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:22 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -2316,6 +2316,7 @@ tick();
 
     drawRipples(dt);
 
+    lastDraw = performance.now();
     raf = requestAnimationFrame(frame);
   }
 
@@ -2324,6 +2325,7 @@ tick();
     running = true;
     if (!started) started = performance.now() - PERIOD * 0.51;  /* 从静态帧那个位置接着走，避免开场跳一下 */
     last = performance.now();
+    lastDraw = performance.now();
     raf = requestAnimationFrame(frame);
   }
 
@@ -2351,8 +2353,14 @@ tick();
     ctx.beginPath(); ctx.arc(sx, hy, 26, 0, 6.283185); ctx.fill();
   }
 
+  var lastDraw = 0;
   resize();
   drawOnce();
+  /* 看门狗：若 rAF 被浏览器节流（后台标签页、低性能窗口），用静态帧兜底，绝不出现空白条 */
+  setInterval(function () {
+    if (!running) return;
+    if (performance.now() - lastDraw > 420) drawOnce();
+  }, 300);
   window.addEventListener('resize', function () { resize(); if (!running) drawOnce(); });
   /* 首帧可能拿不到布局（隐藏标签页 / 字体回流），有 ResizeObserver 就跟着父容器重算 */
   if (window.ResizeObserver && cv.parentNode) {
