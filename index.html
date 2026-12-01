@@ -1707,7 +1707,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-01 23:53 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-01 23:57 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -2287,29 +2287,46 @@ tick();
     raf = 0;
   }
 
+  /* 同步画一帧：即使 rAF/IntersectionObserver 被浏览器节流，也保证不出现空白条 */
+  function drawOnce() {
+    if (W < 40 || H < 40) return;
+    ctx.clearRect(0, 0, W, H);
+    drawField(performance.now ? performance.now() : 0);
+    drawScatter(0);
+    var sx = W * 0.52, sg = W * 0.078, am = H * 0.205;
+    drawGuides(sx, sg, am);
+    drawPacket(sx - W * 0.058, sg, am * 0.78, -0.26, 0, 0.13, false);
+    drawPacket(sx, sg, am, 0, 0, 0.92, true);
+    var hy = waveY(sx, sx, sg, am, 0, 0).y;
+    var hgd = ctx.createRadialGradient(sx, hy, 0, sx, hy, 26);
+    hgd.addColorStop(0, 'rgba(190,255,226,0.5)');
+    hgd.addColorStop(1, 'rgba(62,224,160,0)');
+    ctx.fillStyle = hgd;
+    ctx.beginPath(); ctx.arc(sx, hy, 26, 0, 6.283185); ctx.fill();
+  }
+
   resize();
-  window.addEventListener('resize', function () { resize(); });
+  drawOnce();
+  window.addEventListener('resize', function () { resize(); if (!running) drawOnce(); });
   /* 首帧可能拿不到布局（隐藏标签页 / 字体回流），有 ResizeObserver 就跟着父容器重算 */
   if (window.ResizeObserver && cv.parentNode) {
-    new ResizeObserver(function () { resize(); }).observe(cv.parentNode);
+    new ResizeObserver(function () { resize(); if (!running) drawOnce(); }).observe(cv.parentNode);
   } else {
     setTimeout(resize, 400);
     setTimeout(resize, 1200);
   }
 
   if (reduce) {
-    /* 减少动态效果：只画一帧静态画面 */
-    var ts = 0, x0 = W * 0.52, sigma = W * 0.078, amp = H * 0.205;
-    drawField(0); drawScatter(0); drawPacket(x0 - W * 0.058, sigma, amp * 0.78, -0.26, 0, 0.13, false);
-    drawGuides(x0, sigma, amp); drawPacket(x0, sigma, amp, 0, 0, 0.92, true);
-  } else if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) start(); else stop();
-      });
-    }, { threshold: 0.05 }).observe(cv);
+    /* 减少动态效果：停在上面那帧静态画面 */
   } else {
     start();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) start(); else stop();
+        });
+      }, { threshold: 0.02 }).observe(cv);
+    }
   }
 
   document.addEventListener('visibilitychange', function () {
