@@ -56,6 +56,15 @@ main,header,footer{position:relative;z-index:1}
   background:radial-gradient(125% 150% at 24% 6%,#0e2c37 0%,#091722 48%,#070f19 100%);
   box-shadow:0 18px 44px #00000059,inset 0 0 0 1px #ffffff0a}
 .cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 纯 CSS 的缓慢呼吸光斑：即使浏览器节流 rAF，条带也始终有细微动态 */
+.cine::before{content:"";position:absolute;inset:-45% -12%;pointer-events:none;
+  background:radial-gradient(closest-side,#3ee0a01f,transparent 72%);
+  animation:cineDrift 19s ease-in-out infinite alternate}
+@keyframes cineDrift{
+  0%{transform:translate3d(-16%,7%,0) scale(.92)}
+  50%{transform:translate3d(4%,-5%,0) scale(1.06)}
+  100%{transform:translate3d(20%,6%,0) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.cine::before{animation:none}}
 .cine::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,#060b1399 0%,transparent 15%,transparent 84%,#060b1366 100%)}
 .cine-cap{position:absolute;left:20px;bottom:12px;z-index:2;
@@ -1707,7 +1716,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-01 23:57 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 00:02 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -1994,7 +2003,22 @@ function bRenderData(){
   bDlButton('data_' + slug + '.csv', b.csv, 'text/csv;charset=utf-8', '⬇ 下载 CSV（可直接画图）');
   bDlButton('data_' + slug + '.json', JSON.stringify(b.json_obj, null, 2), 'application/json;charset=utf-8', '⬇ 下载 JSON（Python 调用）');
 }
+/* 源码/数据包按需加载：首次点开时才等那 7 MB，页面本身可以秒开 */
+function needsBundles(fn){
+  if (BUNDLES.bundles.length) { fn(); return; }
+  bTabs.innerHTML = '';
+  bDl.innerHTML = '';
+  bView.textContent = '首次打开需要读取约 7 MB 的源码与数据包，正在加载，请稍候…';
+  bOverlay.hidden = false; document.body.style.overflow = 'hidden';
+  var tries = 0;
+  var timer = setInterval(function(){
+    tries++;
+    if (BUNDLES.bundles.length) { clearInterval(timer); fn(); }
+    else if (tries > 90) { clearInterval(timer); bView.textContent = '源码包加载超时，请刷新页面重试。'; }
+  }, 400);
+}
 function bOpen(idx, mode){
+  if (!BUNDLES.bundles.length) { needsBundles(function(){ bOpen(idx, mode); }); return; }
   bState.idx = idx; bState.mode = mode;
   var b = BUNDLES.bundles[idx];
   bTitle.textContent = b.fig + ' · ' + (mode === 'code' ? '源码与说明' : '数据导出');
@@ -2016,6 +2040,7 @@ function bShowShared(){
   bSetTabActive(bState.tab);
 }
 function bOpenShared(){
+  if (!BUNDLES.bundles.length) { needsBundles(function(){ bOpenShared(); }); return; }
   bState.mode = 'shared';
   bTitle.textContent = '公共源码模块（参数 / 求解器 / 无序系综 / 可观测量 / 绘图风格）';
   bOverlay.hidden = false; document.body.style.overflow = 'hidden';
