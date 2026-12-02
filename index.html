@@ -77,7 +77,7 @@ main,header,footer{position:relative;z-index:1}
 }
 /* ---------- 左侧导航（HUD） ---------- */
 .side-nav{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:60;overflow:hidden;
-  padding:20px 12px 16px 20px;
+  padding:20px 12px 44px 20px;
   background:
     radial-gradient(150% 52% at 0% 0%,rgba(94,200,232,.11),transparent 62%),
     radial-gradient(130% 42% at 0% 100%,rgba(126,224,184,.07),transparent 60%),
@@ -87,10 +87,12 @@ main,header,footer{position:relative;z-index:1}
   background-image:repeating-linear-gradient(180deg,rgba(126,190,222,.05) 0 1px,transparent 1px 24px);
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
   mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
-.nav-rail{position:absolute;left:11px;top:78px;bottom:74px;width:2px;border-radius:2px;
-  background:linear-gradient(180deg,#13293b,#0d1c29);overflow:hidden}
+.nav-rail{position:absolute;left:10px;top:78px;bottom:74px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,#14293b,#0c1a26)}
 .nav-rail i{position:absolute;left:0;top:0;width:100%;height:0;
-  background:linear-gradient(180deg,#8fc9ff,#7ee0b8);box-shadow:0 0 10px rgba(126,224,184,.85)}
+  background:linear-gradient(180deg,#a9dcff,#7ee0b8);border-radius:3px;box-shadow:0 0 10px rgba(126,224,184,.9)}
+.nav-rail i::after{content:"";position:absolute;left:50%;bottom:-3px;width:6px;height:6px;
+  margin-left:-3px;border-radius:50%;background:#eafff6;box-shadow:0 0 9px 2px rgba(126,224,184,.85)}
 .side-nav .nav-brand{position:relative;margin:0 4px 15px;padding-top:5px;
   font:600 10px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.3em;color:#6b8ea8}
 .side-nav .nav-brand::before{content:"";position:absolute;left:0;top:-9px;width:30px;height:2px;
@@ -112,15 +114,17 @@ main,header,footer{position:relative;z-index:1}
   transform:translateY(-50%) scaleY(.2);border-radius:2px;background:#7ee0b8;opacity:0;
   transition:opacity .2s,transform .2s}
 .side-nav a:hover{background:rgba(17,38,56,.5);border-color:rgba(38,74,102,.5);color:#e2f2fd}
-.side-nav a:hover::before{opacity:.45;transform:translateY(-50%) scaleY(.68)}
+
 .side-nav a.on{background:linear-gradient(100deg,rgba(20,62,86,.62),rgba(10,27,42,.32));
   border-color:#26536f;color:#f2fbff}
 .side-nav a.on .n{color:#7ee0b8}
-.side-nav a.on::before{opacity:1;transform:translateY(-50%) scaleY(1);
-  box-shadow:0 0 9px rgba(126,224,184,.9)}
 .side-nav a.on::after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;
   margin-top:-2.5px;transform:rotate(45deg);background:#7ee0b8;
   box-shadow:0 0 8px rgba(126,224,184,.85)}
+.nav-hud{position:absolute;left:20px;right:14px;bottom:15px;display:flex;align-items:center;
+  justify-content:space-between;font:600 9.5px ui-monospace,Consolas,monospace;letter-spacing:.12em;
+  color:#3f6079}
+.nav-hud em{font-style:normal;color:#7ee0b8;letter-spacing:.06em}
 .side-nav .nav-foot{margin:16px 4px 0;padding-top:12px;border-top:1px solid #16283c;
   font:500 10.5px/1.9 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#54748e}
 .side-nav .nav-foot b{color:#7ee0b8;font-weight:600;letter-spacing:.1em}
@@ -518,6 +522,7 @@ footer .rule{display:block;color:#7f95a9}
   <div class="nav-group">下一步</div>
   <a href="#sec-road" data-nav><span class="n">06</span>增量课题路线图</a>
   <div class="nav-foot"><b>SYNC</b> 左栏随正文高亮<br>点击条目平滑跳转</div>
+  <div class="nav-hud"><span>SEC <em id="nav-sec">01 / 06</em></span><span>SCROLL <em id="nav-pct">0%</em></span></div>
 </nav>
 
 <nav class="nav-chips" aria-label="页面导航">
@@ -1767,7 +1772,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 09:51 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 10:00 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
@@ -1798,28 +1803,49 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
 <script>
 (function () {
   var links = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
-  var targets = links.map(function (a) {
-    return document.querySelector(a.getAttribute('href'));
-  }).filter(Boolean);
-  if (!('IntersectionObserver' in window) || !targets.length) return;
-  var byId = {};
-  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-  var watching = 0;
-  var obs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      links.forEach(function (a) { a.classList.remove('on'); });
-      var hit = byId[e.target.id];
-      if (hit) hit.classList.add('on');
-    });
-  }, { rootMargin: '-12% 0px -74% 0px', threshold: 0 });
-  targets.forEach(function (t) { obs.observe(t); });
-  links.forEach(function (a) {
-    a.addEventListener('click', function (ev) {
-      var el = document.querySelector(a.getAttribute('href'));
-      if (!el) return;
+  if (!links.length) return;
+  var pairs = links.map(function (a) {
+    return { a: a, el: document.querySelector(a.getAttribute('href')) };
+  }).filter(function (p) { return p.el; });
+  var sidePairs = pairs.filter(function (p) { return !!p.a.closest('.side-nav'); });
+  var seq = sidePairs.length ? sidePairs : pairs;
+  if (!pairs.length) return;
+
+  /* 用「最后一个越过阅读线（160px）的章节」判定当前条目：
+     比 IntersectionObserver 更稳，长章节（对照图网格）里也不会丢高亮 */
+  function mark() {
+    var cur = seq[0].el, idx = 0;
+    for (var i = 0; i < seq.length; i++) {
+      if (seq[i].el.getBoundingClientRect().top <= 160) { cur = seq[i].el; idx = i; }
+    }
+    var id = '#' + cur.id;
+    pairs.forEach(function (p) { p.a.classList.toggle('on', p.a.getAttribute('href') === id); });
+    if (secOut) secOut.textContent = pad(idx + 1) + ' / ' + pad(seq.length);
+    if (pctOut) {
+      var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      pctOut.textContent = Math.round(max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+    }
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  var secOut = document.getElementById('nav-sec');
+  var pctOut = document.getElementById('nav-pct');
+  var pend = 0;
+  function schedule() {
+    if (pend) return;
+    pend = 1;
+    (window.requestAnimationFrame || setTimeout)(function () { pend = 0; mark(); }, 16);
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  setTimeout(schedule, 400);
+  setTimeout(schedule, 1500);
+  mark();
+
+  pairs.forEach(function (p) {
+    p.a.addEventListener('click', function (ev) {
       ev.preventDefault();
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      p.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 })();
