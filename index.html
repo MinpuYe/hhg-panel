@@ -518,6 +518,40 @@ footer .rule{display:block;color:#7f95a9}
 .share-hint a{color:#7ee0b8;text-decoration:none;border-bottom:1px solid rgba(126,224,184,.35)}
 .share-hint a:hover{color:#b6f7d7;border-bottom-color:#7ee0b8}
 @media(max-width:640px){.share{padding:11px 12px;gap:10px}.share-qr{width:66px;height:66px}}
+
+/* ===== 论文结构树 ===== */
+.tree .tree-lede{margin:0 0 14px;font-size:13.5px;line-height:1.9;color:#a9c0d4;text-align:justify}
+.tree-body ul{list-style:none;margin:0;padding-left:20px}
+.tree-body li{position:relative;padding:3px 0 3px 6px}
+.tree-body li::before{content:"";position:absolute;left:-13px;top:0;bottom:0;border-left:1px solid #23364f}
+.tree-body li:last-child::before{bottom:auto;height:16px}
+.tree-body li::after{content:"";position:absolute;left:-13px;top:16px;width:13px;border-top:1px solid #23364f}
+.tree-body>ul>li::before,.tree-body>ul>li::after{display:none}
+.tree-body>ul>li{padding-left:0;margin-top:19px}
+.tree-body>ul>li:first-child{margin-top:2px}
+.tn1{display:inline-block;font:700 14.5px var(--sans);color:#0b1622;
+  background:linear-gradient(100deg,var(--amber),#f8dda8);border-radius:6px;padding:3px 11px;letter-spacing:.03em}
+.tn2{font:700 13.5px var(--sans);color:#9fd8ff;letter-spacing:.02em}
+.tn3{font:700 13px var(--sans);color:#cfe0ef}
+.tleaf{font-size:13.6px;line-height:1.95;color:#b9cde0;text-align:justify;max-width:96ch}
+.tleaf b{color:#e7f1fa}
+.tleaf i{font-style:normal;color:#8fe0bd}
+.tkey{color:var(--amber);font-weight:700;font-family:var(--mono);font-size:12.8px}
+.tsrc{font-family:var(--mono);font-size:10.8px;color:#5f7793;white-space:nowrap;margin-left:5px;letter-spacing:-.02em}
+.tfig{display:inline-block;font:700 10.5px var(--mono);color:#0b1622;
+  background:linear-gradient(100deg,#f0b055,#fbe2b6);border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:1.5px}
+.tnote{border:1px solid #332914;border-left:3px solid var(--amber);background:#151107;
+  border-radius:11px;padding:13px 16px;margin-top:26px}
+.tnote h4{margin:0 0 8px;font:700 12.5px var(--sans);color:#f2bd6c;letter-spacing:.08em}
+.tnote ol{margin:0;padding-left:18px;font-size:12.9px;line-height:1.9;color:#b9cde0}
+.tnote li{margin:7px 0}
+.tnote b{color:#e7f1fa}
+@media(max-width:640px){
+  .tree-body ul{padding-left:14px}
+  .tree-body li::before{left:-9px}.tree-body li::after{left:-9px;width:9px}
+  .tleaf{font-size:13px;line-height:1.85}
+  .tsrc{display:block;margin:1px 0 0}
+}
 </style></head><body>
 <div id="scroll-line"></div>
 
@@ -529,17 +563,19 @@ footer .rule{display:block;color:#7f95a9}
   <a href="#sec-paper" data-nav><span class="n">02</span>论文原稿</a>
   <div class="nav-group">复现</div>
   <a href="#sec-system" data-nav><span class="n">03</span>研究体系</a>
-  <a href="#sec-stats" data-nav><span class="n">04</span>验收统计</a>
-  <a href="#sec-figs" data-nav><span class="n">05</span>十一张对照图</a>
+  <a href="#sec-tree" data-nav><span class="n">04</span>论文结构树</a>
+  <a href="#sec-stats" data-nav><span class="n">05</span>验收统计</a>
+  <a href="#sec-figs" data-nav><span class="n">06</span>十一张对照图</a>
   <div class="nav-group">下一步</div>
-  <a href="#sec-road" data-nav><span class="n">06</span>增量课题路线图</a>
-  <div class="nav-hud"><span>SEC <em id="nav-sec">01 / 06</em></span><span>SCROLL <em id="nav-pct">0%</em></span></div>
+  <a href="#sec-road" data-nav><span class="n">07</span>增量课题路线图</a>
+  <div class="nav-hud"><span>SEC <em id="nav-sec">01 / 07</em></span><span>SCROLL <em id="nav-pct">0%</em></span></div>
 </nav>
 
 <nav class="nav-chips" aria-label="页面导航">
   <a href="#sec-abstract" data-nav>摘要</a>
   <a href="#sec-paper" data-nav>原稿</a>
   <a href="#sec-system" data-nav>研究体系</a>
+  <a href="#sec-tree" data-nav>结构树</a>
   <a href="#sec-stats" data-nav>验收统计</a>
   <a href="#sec-figs" data-nav>对照图</a>
   <a href="#sec-road" data-nav>路线图</a>
@@ -1697,6 +1733,219 @@ As a consequence of this decoherence, the electronic probability density undergo
 
   
 
+  <section class="system tree" id="sec-tree">
+    <div class="system-h"><span class="th-tag">论文结构树</span>
+      <span class="sys-src">严格依据 arXiv 2605.21223v1 正文与图注 · L### 为 main.tex 行号</span></div>
+    <p class="tree-lede">一根主干、五条分支：<b>要解决什么 → 用什么体系 → 用什么方法 → 九张图各读出什么 → 最后立住了什么</b>。所有节点都能退回原文对应行逐字核对，不做二次推断。</p>
+
+    <div class="tree-body">
+    <ul>
+      <li><span class="tn1">① 要解决的问题</span>
+        <ul>
+          <li><span class="tn2">领域前提</span>
+            <ul>
+              <li class="tleaf">单原子 HHG 的公认机制＝三步模型：隧穿电离 → 场驱动往返 → 回碰发光<span class="tsrc">L149</span></li>
+              <li class="tleaf">本文只盯 <b>第 (ii) 步</b>：把弹性散射从其它贡献里<b>单独隔离</b>出来<span class="tsrc">L150</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">两条既有路线都不够用</span>
+            <ul>
+              <li class="tleaf"><b>TDDFT（液相 HHG 主流）</b>：能复现液相/气相差异、截止行为、二级平台，但是“黑箱”——弹性与非弹性散射的贡献纠缠在一起<span class="tsrc">L153–155</span></li>
+              <li class="tleaf"><b>Zeng 2020 一维随机模型</b>：预言“过渡谐波”（偶次谐波出现），但依赖对初始本征态的非标准平均，可能是数值假象，该谱特征至今未被实验证实<span class="tsrc">L157–158</span></li>
+              <li class="tleaf">→ 需要一个<b>中间层约化模型</b>来搭桥<span class="tsrc">L155</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">本文要做的三件事</span>
+            <ul>
+              <li class="tleaf">① 重访 Zeng 模型，建立最小基准，并<b>复现实验观测到的二级平台</b><span class="tsrc">L160–161</span></li>
+              <li class="tleaf">② 引入<b>开放量子系统</b>视角（统计混合态＋密度矩阵），发现随机退相位是极强的退相干源<span class="tsrc">L162</span></li>
+              <li class="tleaf">③ 该退相干驱动量子→经典转变，概率密度局域在经典<b>不稳定周期轨道</b>上＝动态量子疤痕<span class="tsrc">L163–165</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li><span class="tn1">② 体系：一维“原子 + 随机散射环境”</span>
+        <ul>
+          <li class="tleaf">总哈密顿量 <b>H = H₀ + 𝒱(x;X)</b><span class="tsrc">L180</span></li>
+          <li><span class="tn2">母离子 H₀ = p²/2 + V(x) + xF(t)</span>
+            <ul>
+              <li class="tleaf">软库仑势 V(x) = −(x² + 0.4837)<sup>−1/2</sup> → <span class="tkey">Iₚ = 0.90 a.u.</span>（接近 He）<span class="tsrc">L185, L194</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">激光</span>
+            <ul>
+              <li class="tleaf">强度 <span class="tkey">7.896×10¹⁴ W/cm²</span>、波长 <span class="tkey">1030 nm</span>（ω<sub>L</sub>=0.044 a.u.）<span class="tsrc">L193</span></li>
+              <li class="tleaf">包络 <span class="tkey">2-11-2</span> 梯形：上升 2 周期、平台 11 周期、下降 2 周期<span class="tsrc">L193</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">散射体</span>
+            <ul>
+              <li class="tleaf">每个是<b>吸引</b>高斯阱 v(x) = −A<sub>E</sub> exp(−x²/2σ<sub>E</sub>²)，代表电负性元素<span class="tsrc">L202–206</span></li>
+              <li class="tleaf">液相取值 <span class="tkey">N_c=10³、A_E=0.8、σ_E=0.5</span>；气相即 A<sub>E</sub>=0<span class="tsrc">L216</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">无序统计（本文建模核心）</span>
+            <ul>
+              <li class="tleaf">相邻间距 Δx<sub>k</sub> 服从<b>截断高斯</b>，支撑区间 <span class="tkey">[2a/3, 4a/3]</span>，防止散射体重叠<span class="tsrc">L239–247</span></li>
+              <li class="tleaf">N<sub>p</sub> 取偶数、关于原点<b>对称</b>；最近邻被约束在区间内 → 原点周围留<b>缓冲腔</b>，避免基态被扭曲<span class="tsrc">L248–256</span></li>
+              <li class="tleaf">默认 <span class="tkey">a = 10 a.u.（0.529 nm）、σ = 1 a.u.（0.0529 nm）</span>，全文沿用<span class="tsrc">L257</span></li>
+              <li class="tleaf">尺度对比：有质动力振幅 F/ω² ≈ <span class="tkey">77 a.u.（≈4 nm）</span> ≫ a，电子会充分遍历局部与宏观尺度<span class="tsrc">L259</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li><span class="tn1">③ 方法：七件工具串成一条链</span>
+        <ul>
+          <li><span class="tn2">(1) 单构型传播</span>
+            <ul>
+              <li class="tleaf">固定构型 X 时态是<b>纯态</b> |ψ(t;X)⟩，解一维 TDSE i∂<sub>t</sub>|ψ⟩ = Ĥ(t;X)|ψ⟩；积分器为高阶辛格式 <b>BM4</b><span class="tsrc">L209–215</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">(2) 系综 → 密度矩阵（“开放系统”的来源）</span>
+            <ul>
+              <li class="tleaf">ρ̂(t) ≈ (1/N_c) Σ<sub>i</sub> |ψ<sub>i</sub>⟩⟨ψ<sub>i</sub>|；任意可观测量＝对构型的<b>非相干求和</b><span class="tsrc">L261–269</span></li>
+              <li class="tleaf">关键：体系<b>封闭且幺正</b>，没有外部热库；退相干完全来自不同构型之间量子相位的相消<span class="tsrc">L433, L462</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">(3) 谱：偶极加速度</span>
+            <ul>
+              <li class="tleaf">d(t) = ∂²<sub>t</sub>⟨x̂⟩（用 Ehrenfest 定理化为势导数的解析式）；谱 = |FT[d(t)]|<span class="tsrc">L285–291</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">(4) 时频：Gabor 变换</span>
+            <ul>
+              <li class="tleaf">核 w(t) = cos⁴(πt/T<sub>w</sub>)，窗宽 <span class="tkey">T_w = 0.35 T_L</span><span class="tsrc">L315–329</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">(5) 半经典对照：SFA / 简单人轨迹</span>
+            <ul>
+              <li class="tleaf">电离后令 V=0，x(t) 有解析解；返回动能 E<sub>r</sub> = 2U<sub>p</sub>[cos ωt<sub>r</sub> − cos ωt<sub>i</sub>]²<span class="tsrc">L344, L350</span></li>
+              <li class="tleaf">三通道：ℓ=0 常规返回；ℓ=ka <b>离位复合</b>；p(t<sub>s</sub>)→−p(t<sub>s</sub>) <b>背散射</b><span class="tsrc">L348, L368</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">(6) 定量诊断：归一化纯度</span>
+            <ul>
+              <li class="tleaf">P[ρ] = tr[ρ²] / tr[ρ]²（归一是为了扣掉掩膜与网格逃逸造成的粒子数损失）<span class="tsrc">L391</span></li>
+              <li class="tleaf">用<b>掩膜</b>压掉原点 5 a.u. 内的基态 → 光电子纯度 P[ρ<sub>ph</sub>]<span class="tsrc">L386</span></li>
+              <li class="tleaf">拟合式 P(t) = γ[e<sup>−(t−t₀)/t*</sup> − 1] + 1：γ 是纯度地板，t* 是退相干时标<span class="tsrc">L399–402</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">(7) 经典侧：周期轨道</span>
+            <ul>
+              <li class="tleaf">不动点条件 φ<sup>t₀+T_L</sup>(z*) = z*，用 <b>Newton 法</b>求 z*=(x,p)<span class="tsrc">L447–453</span></li>
+              <li class="tleaf">V(−x)=−V(x) 的奇对称 ＋ F(t+T_L/2)=−F(t) → 轨道成对出现<span class="tsrc">L455</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li><span class="tn1">④ 九张图：每张做什么、读出什么、支撑哪条论点</span>
+        <ul>
+          <li><span class="tn2"><span class="tfig">Fig.1</span>无序模型长什么样</span>
+            <ul>
+              <li class="tleaf"><b>做法</b>：由 W₀ 的联合分布 W(X) 求全部散射体对的 |x<sub>k</sub>−x<sub>j</sub>| 分布 → 对关联函数<span class="tsrc">L259</span></li>
+              <li class="tleaf"><b>读数</b>：短程出现分立峰（类似溶剂壳层），长程趋于均匀（液体式结构无序）；作者自注截断会引入<b>非物理尖点</b>，但不影响短程/长程的二分<span class="tsrc">L259</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.2</span>三相谱对照：气相 / 单构型 / 液相</span>
+            <ul>
+              <li class="tleaf"><b>(a) 气相</b>：纯奇次；三段结构（I<sub>p</sub> 以下 / 平台 / 陡降）；截止 <span class="tkey">3.17U_p + I_p ≈ 227 阶</span>，U<sub>p</sub>=(F/2ω)²<span class="tsrc">L292</span></li>
+              <li class="tleaf"><b>(b) 单构型</b>：结构平坦、<b>奇偶混杂</b>（局域反演对称破缺）；21→227 阶由 <span class="tkey">2×10⁻⁷</span> 单调降到 <span class="tkey">4×10⁻⁹</span>；低阶强度与气相接近 → 电离率基本不受环境影响<span class="tsrc">L295, L298</span></li>
+              <li class="tleaf"><b>(c) 液相</b>：<b>只剩奇次</b>（系综平均恢复宏观中心对称，类比随机取向分子的转动平均）；平台更平、整体压低约<b>两个量级</b>；主截止仍在 227，另有<b>二级平台延伸到 267 阶</b><span class="tsrc">L295–298, L304</span></li>
+              <li class="tleaf"><b>负结果</b>：尽管一维几何最大化散射概率，<b>并未</b>复现 Mondal 2023 那种“截止与驱动频率无关”的饱和 → 平均自由程与回碰物理的耦合比“简单截断轨迹”更复杂<span class="tsrc">L301–302</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.3</span>时频图：发射发生在什么时刻 / 什么频率</span>
+            <ul>
+              <li class="tleaf"><b>读数</b>：气相经典的“短轨迹/长轨迹”骨架在液相<b>大体保留</b>，但被显著抹开；给 Fig.4/5 的 SFA 轨迹叠加提供参照系<span class="tsrc">L308–330</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.4</span>离位复合通道的能量图</span>
+            <ul>
+              <li class="tleaf"><b>做法</b>：SFA 返回动能 vs 返回时刻；实线＝平台后第一个周期电离，虚线＝平移半周期整数倍；颜色对应 ℓ=0, a, 2a … 6a<span class="tsrc">L333–350</span></li>
+              <li class="tleaf"><b>读数</b>：气相高阶返回在液相被抑制；ℓ=ka 的离位轨迹落在与气相返回<b>相近的时刻与能量</b>，非相干叠加造成模糊<span class="tsrc">L353</span></li>
+              <li class="tleaf"><b>标度律</b>：每个 ℓ 定义新的最大返回能，<span class="tkey">E_max(ℓ) ≈ 3.17U_p + 0.31 F_L ℓ</span><span class="tsrc">L356</span></li>
+              <li class="tleaf"><b>物理解释</b>：散射体充当“<b>赝束缚态</b>”位点，高能波包与该位点附近的波包干涉 → 突破 3.17U<sub>p</sub> 的发射（类比散射 HHG 的相空间 stickiness）<span class="tsrc">L358</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.5</span>背散射通道的排除</span>
+            <ul>
+              <li class="tleaf"><b>读数</b>：在 t<sub>s</sub> 令 p→−p 后，这些条件与主导发射图案<b>并不吻合</b> → 背散射对结构化信号贡献可忽略，只贡献整体退相干与衰减尾部（与 Mondal 2025 一致）<span class="tsrc">L368–369</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.6</span>纯度随时间的衰减 + 指数拟合</span>
+            <ul>
+              <li class="tleaf"><b>两条曲线</b>：总密度矩阵 P[ρ̂]（实线圆点）、光电子 P[ρ̂<sub>ph</sub>]（点线三角）<span class="tsrc">L378–383</span></li>
+              <li class="tleaf"><b>总态</b>：<span class="tkey">γ=0.63、t*=7.43 fs、t₀=7.53 fs</span><span class="tsrc">L404</span></li>
+              <li class="tleaf"><b>光电子</b>：<span class="tkey">γ=0.98、t*=2.65 fs、t₀=6.28 fs</span> → 近乎完全退相干，且比总态<b>快两倍以上</b> → 基态布居起“稳定器”作用<span class="tsrc">L404–406</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.7</span>结构参数如何控制“纯度—强度”关系</span>
+            <ul>
+              <li class="tleaf"><b>坐标</b>：横轴＝光电子纯度，纵轴＝21–227 阶的平均峰值强度，取 t=3.75 T_L；两组扫参：变 σ（a=10）、变 a（σ=0.1）<span class="tsrc">L411</span></li>
+              <li class="tleaf"><b>趋势</b>：σ↑ → 位置更随机 → 纯度↓、强度↓；a↑ → 碰撞频率↓ → 纯度↑、强度↑；在一维里 a 直接充当<b>平均自由程</b>代理<span class="tsrc">L416–418</span></li>
+              <li class="tleaf"><b>复现注记</b>：这张图正是我们定位出两处标注误差的图（3.75 vs 5.75 T_L；a 支 σ=0.1 vs 正文默认 σ=1）</li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.8</span>密度矩阵快照：退相干长什么样</span>
+            <ul>
+              <li class="tleaf"><b>读数</b>：气相有充分的<b>非对角相干</b>；液相非对角项被抹掉，只剩对角布居＋基态自相干；图样不对称源于驱动场对隧穿波包的偏置<span class="tsrc">L429–434</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2"><span class="tfig">Fig.9</span>量子→经典：密度局域在经典周期轨道上</span>
+            <ul>
+              <li class="tleaf"><b>读数</b>：气相复杂离域；液相显著<b>沿特定通道局域</b>，与两条经典轨道（红实线 t₀=2T_L、红虚线 t₀=2.5T_L）高度重合<span class="tsrc">L443–445</span></li>
+              <li class="tleaf"><b>为什么是这两条</b>：它们靠近原点、在场峰处动量近零，正好是隧穿电离最可能的位置 → 新生波包“就近上车”；且为<b>双曲不稳定</b>流形，邻域轨迹发散 → 局域化是动力学干涉的结果<span class="tsrc">L455–458</span></li>
+              <li class="tleaf"><b>论点</b>：动态量子疤痕——把静态本征态疤痕推广到含时、封闭、无弛豫的框架，直接在从基态出发的实时演化里出现<span class="tsrc">L460–464, L472</span></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li><span class="tn1">⑤ 结论：这篇文章实际解决了什么</span>
+        <ul>
+          <li><span class="tn2">机制层面</span>
+            <ul>
+              <li class="tleaf">把 TDDFT 黑箱里的<b>纯弹性散射</b>单独拎出来，证明它<b>足以</b>产生二级平台<span class="tsrc">L468</span></li>
+              <li class="tleaf">给出定量归属：<b>离位复合</b>，并把截止延伸写成 E_max ≈ 3.17U<sub>p</sub> + 0.31F<sub>L</sub>ℓ<span class="tsrc">L356, L468</span></li>
+              <li class="tleaf">同时给边界：不重现频率无关的截止饱和 → 平均自由程不是简单截断轨迹<span class="tsrc">L301–302</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">概念层面（更有野心的一条）</span>
+            <ul>
+              <li class="tleaf"><b>形式封闭、幺正演化、无外部热库、无弛豫</b>，仅靠“对离散构型做系综平均”就得到强退相干<span class="tsrc">L462, L464</span></li>
+              <li class="tleaf">这条退相干把电子从量子离域推到经典轨道骨架 → 量子—经典转变；由此提出“结构无序单独就足以驱动动态疤痕”<span class="tsrc">L464, L472</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">方法层面</span>
+            <ul>
+              <li class="tleaf">“一维 TDSE ＋ 随机构型系综 ＋ 归一化纯度 ＋ 周期轨道 Newton”这套组合，可作为液相强场问题的<b>可解释最小基准</b><span class="tsrc">L160</span></li>
+            </ul>
+          </li>
+          <li><span class="tn2">明确没做的（原文未声称）</span>
+            <ul>
+              <li class="tleaf">一维、单电子、无电子—电子相互作用、无核运动、无非弹性散射；散射体是固定、彼此独立的静态高斯阱 → 它是<b>机制隔离实验台</b>，不是液相 HHG 的定量预言工具</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    </div>
+
+    <div class="tnote">
+      <h4>原文内部的 5 处不自洽 · 复现时必须知道</h4>
+      <ol>
+        <li><b>激光强度括注</b>：L193 写 “7.896×10¹⁴ W/cm² (0.25 a.u.)”。按该强度换算场振幅是 F=0.15 a.u.（强度 0.025 a.u.），“0.25 a.u.” 与前者不自洽；而截止阶 227 = 3.17U<sub>p</sub>+I<sub>p</sub> 只在 F=0.15 时成立。</li>
+        <li><b>Fig.7 时间基准</b>：图注写 “at t=3.75 T<sub>L</sub>”，但用 Fig.6 的拟合反推，3.75T<sub>L</sub> 给出 0.099、5.75T<sub>L</sub> 给出 0.0258，而图上 σ=1 点读数是 0.027 → 图注的 3.75 是从 ramp 结束起算。</li>
+        <li><b>Fig.7 a 支的 σ</b>：图注对 a 支写 “for σ=0.1”，但 L257 明确全文默认 σ=1；按 σ=1 算才与图上量级相符。</li>
+        <li><b>纯度衰减律</b>：正文 L396–400 用<b>指数</b>拟合并给出 γ/t*/t₀，结论 L470 却写成 “a corresponding <b>power-law</b> decay in system purity”。</li>
+        <li><b>对称性笔误</b>：L455 写 “V(x) = −V(x)”，按上下文应为 V(−x) = −V(x)。</li>
+      </ol>
+    </div>
+  </section>
+
   <div class="stats" id="sec-stats">
     <div class="stat good"><div class="v">0 / 11</div><div class="l">四类全部 ☑ 的图</div></div>
     <div class="stat cool"><div class="v">33 / 44</div><div class="l">已通过类别检查</div></div>
@@ -1784,7 +2033,7 @@ ho(x,-x,t)|\) 的衰减曲线与 \(\Gamma\) 的提取，附收敛误差带，交
   </section>
   <footer>
     <strong>验收规则：</strong>物理模型、数值收敛、数据一致、图形版式四项全部 ☑ 才算该图完成。趋势相似、仅坐标一致或仅加粗曲线都不算数据通过。<span class="rule">原图无数值表的图，逐点一致记为不可达，不冒充通过。</span>
-    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-02 22:27 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
+    <span class="rule" style="margin-top:10px;opacity:.72">重建于 2026-12-03 10:09 · 单一真源 build_dashboard.py（ROWS / SHORT / DETAILS）</span>
   </footer>
 </main>
 
